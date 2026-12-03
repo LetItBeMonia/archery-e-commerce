@@ -21,7 +21,8 @@
 ## 📖 Implemented concepts
 ### Backend
 - database hosting on Neon
-- database triggers
+- database transactions, triggers
 - REST API
+- validation of data from user API requests
 ### Frontend
 ...
