@@ -34,7 +34,7 @@ export async function createTables() {
       );
     `);
 
-    // products categories
+    // product related tables
     await client.query(`
       CREATE TABLE IF NOT EXISTS categories (
           id SERIAL PRIMARY KEY,
@@ -46,7 +46,6 @@ export async function createTables() {
       );
     `);
 
-    // product related tables
     await client.query(`
       CREATE TABLE IF NOT EXISTS brands (
           id SERIAL PRIMARY KEY,
