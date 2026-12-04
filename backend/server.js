@@ -4,7 +4,7 @@ import { createTriggers } from "./db/triggers.js";
 import { testQueries } from "./db/tests.js";
 import customerRoutes from "./routes/customerRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
-// import productVariantRoutes from "./routes/productVariantRoutes.js";
+import productVariantRoutes from "./routes/productVariantRoutes.js";
 import { pool } from "./db/dbConfig.js";
 
 const app = express();
@@ -14,7 +14,7 @@ app.use(express.json());
 
 app.use("/api/customer", customerRoutes);
 app.use("/api/product", productRoutes);
-// app.use("/api/productVariant", productVariantRoutes);
+app.use("/api/productVariant", productVariantRoutes);
 
 async function initDB() {
   await createDBTables();
