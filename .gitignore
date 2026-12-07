@@ -1,3 +1,6 @@
+# Development files
+backend/db/tests.js
+
 # Logs
 logs
 *.log

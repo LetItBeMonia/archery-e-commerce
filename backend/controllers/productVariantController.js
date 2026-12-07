@@ -40,7 +40,7 @@ export const getProductVariant = async (req, res) => {
   }
 };
 
-export const createNewProductVariant = async (req, res) => {}; //TODO:
+// export const createNewProductVariant = async (req, res) => {}; // *dodatkowo
 
 // PATCH
 export const updateProductVariant = async (req, res) => {

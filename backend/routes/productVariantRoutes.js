@@ -9,7 +9,7 @@ import {
 const router = express.Router();
 
 router.get("/:id", getProductVariant);
-//router.post("/", createNewProductVariant); //TODO: zastanowic się jak by to miało działać i wyglądać na UI
+//router.post("/:id", createNewProductVariant); // dodatkowo*
 router.patch("/:id", updateProductVariant);
 router.delete("/:id", deleteProductVariant);
 
