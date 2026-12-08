@@ -15,10 +15,12 @@
 
 - React
 - TypeScript
+- Refine Core
 
 ### Others
 
 - GIT
+- GitHub Copilot (AI Agent)
 
 ## 📚 Libraries
 
@@ -28,13 +30,18 @@
 
 ### Frontend
 
-- refine core
 - shadcn
 - Tailwind CSS
 
 ## 🚀 Features
 
-...
+For user:
+
+-
+
+For admin:
+
+- browsing existing products
 
 ## 📖 Implemented concepts
 
