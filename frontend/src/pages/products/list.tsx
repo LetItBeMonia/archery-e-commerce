@@ -1,6 +1,6 @@
 import { ListView } from "@/components/refine-ui/views/list-view";
 import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
-import { BluetoothSearching, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import {
@@ -63,6 +63,15 @@ const ProductsList = () => {
           filterFn: "includesString",
         },
         {
+          id: "brand",
+          accessorKey: "brand",
+          size: 150,
+          header: () => <p className="column-title">Brand</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">{getValue<string>()}</span>
+          ),
+        },
+        {
           id: "category",
           accessorKey: "category",
           size: 150,
@@ -77,7 +86,45 @@ const ProductsList = () => {
           size: 300,
           header: () => <p className="column-title">Description</p>,
           cell: ({ getValue }) => (
-            <span className="truncate line-clamp-2">{getValue<string>()}</span>
+            <span className="truncate line-clamp-2">{getValue<string>()}</span> // TODO: line-clamp-2 nie działa
+          ),
+        },
+        {
+          id: "price",
+          accessorKey: "price",
+          size: 100,
+          header: () => <p className="column-title">Price</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">
+              ${getValue<number>().toFixed(2)}
+            </span>
+          ),
+        },
+        {
+          id: "stock_quantity",
+          accessorKey: "stock_quantity",
+          size: 100,
+          header: () => <p className="column-title">Stock quantity</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">{getValue<number>()}</span>
+          ),
+        },
+        {
+          id: "color",
+          accessorKey: "color",
+          size: 100,
+          header: () => <p className="column-title">Color</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">{getValue<string>()}</span>
+          ),
+        },
+        {
+          id: "material",
+          accessorKey: "material",
+          size: 150,
+          header: () => <p className="column-title">Material</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">{getValue<string>()}</span>
           ),
         },
       ],
