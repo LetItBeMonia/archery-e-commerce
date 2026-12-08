@@ -1,11 +1,97 @@
 import { ListView } from "@/components/refine-ui/views/list-view";
 import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
-import { Search } from "lucide-react";
+import { BluetoothSearching, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { CATEGORIES_OPTIONS } from "@/constants";
+import { CreateButton } from "@/components/refine-ui/buttons/create";
+import { DataTable } from "@/components/refine-ui/data-table/data-table";
+import { Product } from "@/types";
+import { useTable } from "@refinedev/react-table";
+import { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
 
 const ProductsList = () => {
   const [searchQuery, setsearchQuery] = useState("");
+  const [selectedCategory, setselectedCategory] = useState("all");
+
+  const categoryFilters =
+    selectedCategory === "all"
+      ? []
+      : [
+          {
+            field: "category",
+            operator: "eq" as const,
+            value: selectedCategory,
+          },
+        ];
+  const searchFilters = searchQuery
+    ? [
+        {
+          field: "name",
+          operator: "contains" as const,
+          value: searchQuery,
+        },
+      ]
+    : [];
+
+  const productsTable = useTable<Product>({
+    columns: useMemo<ColumnDef<Product>[]>(
+      () => [
+        {
+          id: "sku",
+          accessorKey: "sku",
+          size: 100,
+          header: () => <p className="column-title ml-2">SKU</p>,
+          cell: ({ getValue }) => <Badge>{getValue<string>()}</Badge>,
+        },
+        {
+          id: "name",
+          accessorKey: "name",
+          size: 200,
+          header: () => <p className="column-title">Name</p>,
+          cell: ({ getValue }) => (
+            <span className="text-foreground">{getValue<string>()}</span>
+          ),
+          filterFn: "includesString",
+        },
+        {
+          id: "category",
+          accessorKey: "category",
+          size: 150,
+          header: () => <p className="column-title">Category</p>,
+          cell: ({ getValue }) => (
+            <Badge variant="secondary">{getValue<string>()}</Badge>
+          ),
+        },
+        {
+          id: "description",
+          accessorKey: "description",
+          size: 300,
+          header: () => <p className="column-title">Description</p>,
+          cell: ({ getValue }) => (
+            <span className="truncate line-clamp-2">{getValue<string>()}</span>
+          ),
+        },
+      ],
+      [],
+    ),
+    refineCoreProps: {
+      resource: "products",
+      pagination: { pageSize: 10, mode: "server" },
+      filters: {
+        permanent: [...categoryFilters, ...searchFilters],
+      },
+      sorters: { initial: [{ field: "id", order: "desc" }] },
+    },
+  });
 
   return (
     <ListView>
@@ -27,8 +113,33 @@ const ProductsList = () => {
               onChange={(e) => setsearchQuery(e.target.value)}
             />
           </div>
+
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Select
+              value={selectedCategory}
+              onValueChange={setselectedCategory}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by category" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+
+                {CATEGORIES_OPTIONS.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <CreateButton />
+          </div>
         </div>
       </div>
+
+      <DataTable table={productsTable}></DataTable>
     </ListView>
   );
 };
