@@ -1,11 +1,10 @@
 import express from "express";
-import { createTables as createDBTables } from "./db/createTables.js";
-import { createTriggers } from "./db/triggers.js";
-import { testQueries } from "./db/tests.js";
+import { createTables as createDBTables } from "./db/schema/index.js";
+import { createTriggers } from "./db/triggers/index.js";
 import customerRoutes from "./routes/customerRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import productVariantRoutes from "./routes/productVariantRoutes.js";
-import { pool } from "./db/dbConfig.js";
+import { pool } from "./db/index.js";
 
 const app = express();
 const port = 3000;
@@ -19,7 +18,6 @@ app.use("/api/productVariant", productVariantRoutes);
 async function initDB() {
   await createDBTables();
   await createTriggers();
-  await testQueries();
 }
 
 async function startBackend() {

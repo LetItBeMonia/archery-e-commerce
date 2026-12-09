@@ -1,4 +1,4 @@
-import { pool } from "./dbConfig.js";
+import { pool } from "../index.js";
 
 export async function createTriggers() {
   const client = await pool.connect();
@@ -15,6 +15,7 @@ export async function createTriggers() {
         $$ LANGUAGE plpgsql;
     `);
 
+    // TRIGGERS ===================================================================================================
     // customers
     await client.query(`
         CREATE TRIGGER update_customers_updated_at
@@ -102,7 +103,6 @@ export async function createTriggers() {
             FOR EACH ROW
             EXECUTE FUNCTION update_updated_at();
     `);
-    // ============================================================================================================
   } catch (err) {
     console.error("Creating triggers failed.", err.stack);
   } finally {
