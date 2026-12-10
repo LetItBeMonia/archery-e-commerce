@@ -4,34 +4,19 @@
 
 ## ⌨️ Technologies
 
-### Backend
-
-- JavaScript
-- Node.js
-- PostgreSQL
-- Neon for database hosting
-
-### Frontend
-
-- React
-- TypeScript
-- Refine Core
-
-### Others
-
-- GIT
-- GitHub Copilot (AI Agent)
+| Backend | Frontend | Other |
+|---|---|---|
+| JavaScript | React | GIT |
+| Node.js | TypeScript | GitHub Copilot (AI Agent) |
+| PostgreSQL | Refine Core | |
+| Neon (Database Hosting) | | |
 
 ## 📚 Libraries
 
-### Backend
-
-- express.js
-
-### Frontend
-
-- shadcn
-- Tailwind CSS
+| Backend | Frontend |
+|---|---|
+| Express.js | shadcn/ui |
+| | Tailwind CSS |
 
 ## 🚀 Features
 
