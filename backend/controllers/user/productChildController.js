@@ -1,11 +1,10 @@
-import { pool } from "../db/dbConfig.js";
+import { pool } from "../../db/index.js";
 
 // TODO:* inside
-export const getProductVariant = async (req, res) => {
+export const getProductChild = async (req, res) => {
   // TODO: to additionaly get whole product from product table with all color variants?
 
   try {
-    // product_variant id
     let { id } = req.params;
     id = Number(id);
 
@@ -40,10 +39,10 @@ export const getProductVariant = async (req, res) => {
   }
 };
 
-// export const createNewProductVariant = async (req, res) => {}; // *dodatkowo
+// export const createNewProductChild = async (req, res) => {}; // *dodatkowo
 
 // PATCH
-export const updateProductVariant = async (req, res) => {
+export const updateProductChild = async (req, res) => {
   try {
     let { id } = req.params;
     id = Number(id);
@@ -86,30 +85,30 @@ export const updateProductVariant = async (req, res) => {
 
     // UPDATE =====================
 
-    const updatedVariant = await pool.query(query, values);
+    const updatedChild = await pool.query(query, values);
 
-    if (updatedVariant.rows.length === 0) {
+    if (updatedChild.rows.length === 0) {
       return res.status(404).json({
         message: "Product not found in products_variants",
       });
     }
 
-    console.log("Product variant updated", [updatedVariant]);
+    console.log("Product child updated", [updatedChild]);
 
     res.status(200).json({
       success: true,
-      variant: updatedVariant.rows[0],
+      child: updatedChild.rows[0],
     });
   } catch (err) {
-    console.log("Error in updateProductVariant function: ", err);
+    console.log("Error in updateProductChild function: ", err);
 
     res
       .status(500)
-      .json({ success: false, message: "Error updating product variant." });
+      .json({ success: false, message: "Error updating product child." });
   }
 };
 
-export const deleteProductVariant = async (req, res) => {
+export const deleteProductChild = async (req, res) => {
   try {
     let { id } = req.params;
     id = Number(id);
@@ -120,9 +119,9 @@ export const deleteProductVariant = async (req, res) => {
             RETURNING *;
         `;
 
-    const deletedVariant = await pool.query(query);
+    const deletedChild = await pool.query(query);
 
-    if (deletedVariant.length === 0) {
+    if (deletedChild.length === 0) {
       return res.status(404).json({
         success: false,
         message: "Product not found",
@@ -131,13 +130,13 @@ export const deleteProductVariant = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: deletedVariant.rows[0],
+      data: deletedChild.rows[0],
     });
   } catch (err) {
-    console.log("Error in deleteProductVariant function: ", err);
+    console.log("Error in deleteProductChild function: ", err);
 
     res
       .status(500)
-      .json({ success: false, message: "Error deleting product variant." });
+      .json({ success: false, message: "Error deleting product child." });
   }
 };

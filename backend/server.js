@@ -1,9 +1,10 @@
 import express from "express";
 import { createTables as createDBTables } from "./db/schema/index.js";
 import { createTriggers } from "./db/triggers/index.js";
-import customerRoutes from "./routes/customerRoutes.js";
-import productRoutes from "./routes/productRoutes.js";
-import productVariantRoutes from "./routes/productVariantRoutes.js";
+import customerRoutes from "./routes/user/customerRoutes.js";
+import productRoutes from "./routes/user/productRoutes.js";
+import productChildRoutes from "./routes/user/productChildRoutes.js";
+import productRoutesAdmin from "./routes/admin/productRoutes.js";
 import { pool } from "./db/index.js";
 
 const app = express();
@@ -11,9 +12,13 @@ const port = 3000;
 
 app.use(express.json());
 
+// For admin
+app.use("/api/admin/customer", productRoutesAdmin);
+
+// For user
 app.use("/api/customer", customerRoutes);
 app.use("/api/product", productRoutes);
-app.use("/api/productVariant", productVariantRoutes);
+app.use("/api/productChild", productChildRoutes);
 
 async function initDB() {
   await createDBTables();

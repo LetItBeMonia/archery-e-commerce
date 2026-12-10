@@ -1,25 +1,122 @@
-import { pool } from "../db/dbConfig.js";
+import { pool } from "../../db/index.js";
 
-export const getAllProducts = async (req, res) => {
+// FOR ADMIN  ===========================================================================================================
+export const getProductsAdmin = async (req, res) => {
   try {
-    const products = await pool.query(`
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sort = "id",
+      order = "desc",
+    } = req.query;
+
+    // TODO: przed wdrożeniem warto jeszcze dodać walidację parametrów page i limit
+
+    // pagination
+    const offset = (page - 1) * limit;
+
+    // sorting
+    const allowedSortColumns = {
+      id: "pv.id",
+      name: "p.name",
+      price: "pv.price",
+      stock: "pv.stock_quantity",
+    };
+
+    const sortColumn = allowedSortColumns[sort] || "pv.id";
+    const sortOrder = order === "asc" ? "ASC" : "DESC";
+
+    // search & *filtering
+    const searchValue = `%${search}%`;
+    const searchCondition = "";
+    const whereClause = "";
+    // const conditions = [];
+    // const values = [];
+
+    if (search) {
+      searchCondition = `
+        (
+            p.name ILIKE $${searchValue}
+            OR pv.sku ILIKE $${searchValue}
+            OR b.name ILIKE $${searchValue}
+            OR c.name ILIKE $${searchValue}
+        )
+    `;
+      whereClause = `WHERE ${searchCondition}`;
+    }
+
+    // if (search?.trim()) {
+    //   values.push(`%${search.trim()}%`);
+
+    //   conditions.push(`
+    //     (
+    //         p.name ILIKE $${values.length}
+    //         OR pv.sku ILIKE $${values.length}
+    //         OR b.name ILIKE $${values.length}
+    //         OR c.name ILIKE $${values.length}
+    //     )
+    // `);
+    // }
+
+    // const whereClause = conditions.length
+    //   ? `WHERE ${conditions.join(" AND ")}`
+    //   : "";
+
+    const products = await pool.query(
+      `
         SELECT 
+          p.id,
           p.name,
-          p.category_id,
-          pv.id,
+          p.description,
+          pv.sku,
           pv.price,
+          pv.stock_quantity,
           pv.color,
-          pv.images
+          pv.material,
+          pv.images,
+          pv.attributes,
+          c.name AS category_name,
+          b.name AS brand_name
         FROM products AS p
         LEFT JOIN products_variants AS pv 
           ON pv.product_id = p.id
-        ORDER BY pv.id DESC;
+        LEFT JOIN categories AS c
+          ON p.category_id = c.id
+        LEFT JOIN brands AS b
+          ON p.brand_id = b.id
+        ${whereClause}
+        ORDER BY ${sortColumn} ${sortOrder}
+        LIMIT ${limit} OFFSET ${offset};
+    `,
+      [searchCondition],
+    );
+
+    const countProducts = await pool.query(`
+        SELECT COUNT(*) 
+        FROM products AS p
+        LEFT JOIN products_variants AS pv 
+          ON pv.product_id = p.id
+        LEFT JOIN categories AS c
+          ON p.category_id = c.id
+        LEFT JOIN brands AS b
+          ON p.brand_id = b.id
+        ${whereClause}
     `);
 
-    console.log("Fetched products", products);
-    res.status(200).json({ success: true, data: products });
+    const totalItems = Number(countProducts.rows[0].count);
+
+    res.status(200).json({
+      success: true,
+      products: products.rows,
+      page: Number(page),
+      limit: Number(limit),
+      totalItems,
+    });
+
+    console.log("Products fetched", products);
   } catch (err) {
-    console.log("Error in getProducts function", err);
+    console.log("Error in getProductsAdmin function", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
@@ -181,8 +278,6 @@ export const updateProduct = async (req, res) => {
             RETURNING *;
     `;
 
-    // UPDATE =====================
-
     const updatedProduct = await pool.query(query, values);
 
     if (updatedProduct.rows.length === 0) {
@@ -191,12 +286,12 @@ export const updateProduct = async (req, res) => {
       });
     }
 
-    console.log("Product updated", [updatedProduct]);
-
     res.status(200).json({
       success: true,
       product: updatedProduct.rows[0],
     });
+
+    console.log("Product updated", [updatedProduct]);
   } catch (err) {
     console.log("Error in updateProductPart function: ", err);
 

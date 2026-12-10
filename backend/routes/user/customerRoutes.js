@@ -1,7 +1,7 @@
 import {
   getAllCustomers,
   createCustomer,
-} from "../controllers/customerController.js";
+} from "../../controllers/user/customerController.js";
 import express from "express";
 
 const router = express.Router();
