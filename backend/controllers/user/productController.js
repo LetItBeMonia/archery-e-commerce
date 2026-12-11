@@ -1,6 +1,5 @@
 import { pool } from "../../db/index.js";
 
-// FOR USER  ============================================================================================================
 export const getProducts = async (req, res) => {
   try {
     const products = await pool.query(`

@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { createTables as createDBTables } from "./db/schema/index.js";
 import { createTriggers } from "./db/triggers/index.js";
 import customerRoutes from "./routes/user/customerRoutes.js";
@@ -10,10 +11,18 @@ import { pool } from "./db/index.js";
 const app = express();
 const port = 3000;
 
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
+    credentials: true, // allows for cookies
+  }),
+);
+
 app.use(express.json());
 
 // For admin
-app.use("/api/admin/customer", productRoutesAdmin);
+app.use("/api/admin/product", productRoutesAdmin);
 
 // For user
 app.use("/api/customer", customerRoutes);

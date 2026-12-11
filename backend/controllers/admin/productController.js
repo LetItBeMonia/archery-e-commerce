@@ -1,20 +1,63 @@
 import { pool } from "../../db/index.js";
 
-// FOR ADMIN  ===========================================================================================================
 export const getProductsAdmin = async (req, res) => {
   try {
     const {
       page = 1,
       limit = 10,
       search,
+      category,
       sort = "id",
       order = "desc",
     } = req.query;
 
-    // TODO: przed wdrożeniem warto jeszcze dodać walidację parametrów page i limit
+    const pageNumber = Number(page);
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+      return res.status(400).json({
+        message: "Invalid page parameter",
+      });
+    }
+
+    const limitNumber = Number(limit);
+    if (
+      !Number.isInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > 100
+    ) {
+      return res.status(400).json({
+        message: "Invalid limit parameter",
+      });
+    }
 
     // pagination
     const offset = (page - 1) * limit;
+
+    // search & filtering
+    const conditions = [];
+    const values = [];
+
+    // If search query exists, filter by product name OR brand name
+    if (search) {
+      values.push(`'%${search}%'`);
+      const conditionIndex = values.length - 1;
+
+      conditions.push(`
+            (
+                p.name ILIKE ${values[conditionIndex]}
+                OR b.name ILIKE ${values[conditionIndex]}
+            )
+        `);
+    }
+
+    // TODO: nie wiem czy tak to powino być obsłużone, chyba raczej nie do końca - zmienić
+    if (category) {
+      values.push(`'%${category}%'`);
+      conditions.push(`c.name ILIKE ${values[values.length - 1]}`);
+    }
+
+    const whereClause = conditions.length
+      ? `WHERE ${conditions.join(" AND ")}`
+      : "";
 
     // sorting
     const allowedSortColumns = {
@@ -27,46 +70,10 @@ export const getProductsAdmin = async (req, res) => {
     const sortColumn = allowedSortColumns[sort] || "pv.id";
     const sortOrder = order === "asc" ? "ASC" : "DESC";
 
-    // search & *filtering
-    const searchValue = `%${search}%`;
-    const searchCondition = "";
-    const whereClause = "";
-    // const conditions = [];
-    // const values = [];
-
-    if (search) {
-      searchCondition = `
-        (
-            p.name ILIKE $${searchValue}
-            OR pv.sku ILIKE $${searchValue}
-            OR b.name ILIKE $${searchValue}
-            OR c.name ILIKE $${searchValue}
-        )
-    `;
-      whereClause = `WHERE ${searchCondition}`;
-    }
-
-    // if (search?.trim()) {
-    //   values.push(`%${search.trim()}%`);
-
-    //   conditions.push(`
-    //     (
-    //         p.name ILIKE $${values.length}
-    //         OR pv.sku ILIKE $${values.length}
-    //         OR b.name ILIKE $${values.length}
-    //         OR c.name ILIKE $${values.length}
-    //     )
-    // `);
-    // }
-
-    // const whereClause = conditions.length
-    //   ? `WHERE ${conditions.join(" AND ")}`
-    //   : "";
-
-    const products = await pool.query(
-      `
+    // queries
+    const productsQuery = `
         SELECT 
-          p.id,
+          pv.id,
           p.name,
           p.description,
           pv.sku,
@@ -88,11 +95,9 @@ export const getProductsAdmin = async (req, res) => {
         ${whereClause}
         ORDER BY ${sortColumn} ${sortOrder}
         LIMIT ${limit} OFFSET ${offset};
-    `,
-      [searchCondition],
-    );
+    `;
 
-    const countProducts = await pool.query(`
+    const countProductsQuery = `
         SELECT COUNT(*) 
         FROM products AS p
         LEFT JOIN products_variants AS pv 
@@ -102,15 +107,21 @@ export const getProductsAdmin = async (req, res) => {
         LEFT JOIN brands AS b
           ON p.brand_id = b.id
         ${whereClause}
-    `);
+    `;
 
+    const products = await pool.query(productsQuery);
+
+    const countProducts = await pool.query(countProductsQuery);
     const totalItems = Number(countProducts.rows[0].count);
 
     res.status(200).json({
       success: true,
-      products: products.rows,
-      page: Number(page),
-      limit: Number(limit),
+      data: products.rows,
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        totalPages: Math.ceil(totalItems / limit),
+      },
       totalItems,
     });
 
