@@ -33,11 +33,14 @@ For admin:
 
 ### Backend
 
-- database hosting on Neon
-- database transactions, triggers
 - REST API
-- validation of data from user API requests
+- user data validation
 - cross origin communication (frontend-backend projects communcation)
+- database:
+  - hosting on Neon
+  - transactions, triggers
+  - data protection:
+    - SQL injection protection
 
 ### Frontend
 

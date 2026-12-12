@@ -1,36 +1,31 @@
 import { pool } from "../../db/index.js";
 
+// TODO: later: implement child categories logic
 export const getProductsAdmin = async (req, res) => {
   try {
     const {
       page = 1,
       limit = 10,
       search,
-      category,
+      categoryName,
       sort = "id",
       order = "desc",
     } = req.query;
 
-    const pageNumber = Number(page);
-    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-      return res.status(400).json({
-        message: "Invalid page parameter",
-      });
-    }
-
-    const limitNumber = Number(limit);
-    if (
-      !Number.isInteger(limitNumber) ||
-      limitNumber < 1 ||
-      limitNumber > 100
-    ) {
-      return res.status(400).json({
-        message: "Invalid limit parameter",
-      });
-    }
-
     // pagination
-    const offset = (page - 1) * limit;
+    const parsedIntPage = parseInt(page, 10);
+    const pageNumber =
+      Number.isInteger(parsedIntPage) && parsedIntPage > 0 ? parsedIntPage : 1;
+
+    const parsedIntLimit = parseInt(limit, 10);
+    const limitNumber =
+      Number.isInteger(parsedIntLimit) &&
+      parsedIntLimit > 1 &&
+      parsedIntLimit < 100
+        ? parsedIntLimit
+        : 10;
+
+    const offset = (pageNumber - 1) * limitNumber;
 
     // search & filtering
     const conditions = [];
@@ -38,21 +33,20 @@ export const getProductsAdmin = async (req, res) => {
 
     // If search query exists, filter by product name OR brand name
     if (search) {
-      values.push(`'%${search}%'`);
-      const conditionIndex = values.length - 1;
+      values.push(`%${search}%`);
+      const conditionIndex = values.length;
 
       conditions.push(`
             (
-                p.name ILIKE ${values[conditionIndex]}
-                OR b.name ILIKE ${values[conditionIndex]}
+                p.name ILIKE $${conditionIndex}
+                OR b.name ILIKE $${conditionIndex}
             )
         `);
     }
 
-    // TODO: nie wiem czy tak to powino być obsłużone, chyba raczej nie do końca - zmienić
-    if (category) {
-      values.push(`'%${category}%'`);
-      conditions.push(`c.name ILIKE ${values[values.length - 1]}`);
+    if (categoryName) {
+      values.push(`%${categoryName}%`);
+      conditions.push(`c.name ILIKE $${values.length}`);
     }
 
     const whereClause = conditions.length
@@ -69,13 +63,15 @@ export const getProductsAdmin = async (req, res) => {
 
     const sortColumn = allowedSortColumns[sort] || "pv.id";
     const sortOrder = order === "asc" ? "ASC" : "DESC";
+    const parsedStringLimit = limitNumber.toString();
+    const parsedStringOffset = offset.toString();
 
     // queries
     const productsQuery = `
         SELECT 
-          pv.id,
           p.name,
           p.description,
+          pv.id,
           pv.sku,
           pv.price,
           pv.stock_quantity,
@@ -94,7 +90,7 @@ export const getProductsAdmin = async (req, res) => {
           ON p.brand_id = b.id
         ${whereClause}
         ORDER BY ${sortColumn} ${sortOrder}
-        LIMIT ${limit} OFFSET ${offset};
+        LIMIT ${parsedStringLimit} OFFSET ${parsedStringOffset};
     `;
 
     const countProductsQuery = `
@@ -109,18 +105,18 @@ export const getProductsAdmin = async (req, res) => {
         ${whereClause}
     `;
 
-    const products = await pool.query(productsQuery);
+    const products = await pool.query(productsQuery, values);
 
-    const countProducts = await pool.query(countProductsQuery);
+    const countProducts = await pool.query(countProductsQuery, values);
     const totalItems = Number(countProducts.rows[0].count);
 
     res.status(200).json({
       success: true,
       data: products.rows,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
-        totalPages: Math.ceil(totalItems / limit),
+        page: Number(pageNumber),
+        limit: Number(limitNumber),
+        totalPages: Math.ceil(totalItems / limitNumber),
       },
       totalItems,
     });
