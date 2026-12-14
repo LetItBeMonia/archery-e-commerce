@@ -25,12 +25,12 @@ app.use(
 app.use(express.json());
 
 // For admin
-app.use("/api/admin/product", productRoutesAdmin);
+app.use("/api/admin/products", productRoutesAdmin);
 
 // For user
-app.use("/api/customer", customerRoutes);
-app.use("/api/product", productRoutes);
-app.use("/api/productChild", productChildRoutes);
+app.use("/api/customers", customerRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/productsChild", productChildRoutes);
 
 async function initDB() {
   await createDBTables();

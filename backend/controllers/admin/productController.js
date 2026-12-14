@@ -107,6 +107,11 @@ export const getProductsAdmin = async (req, res) => {
 
     const products = await pool.query(productsQuery, values);
 
+    products.rows = products.rows.map((product) => ({
+      ...product,
+      price: Number(product.price),
+    }));
+
     const countProducts = await pool.query(countProductsQuery, values);
     const totalItems = Number(countProducts.rows[0].count);
 

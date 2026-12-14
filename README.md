@@ -4,12 +4,12 @@
 
 ## ⌨️ Technologies
 
-| Backend                 | Frontend    | Other                     |
-| ----------------------- | ----------- | ------------------------- |
-| JavaScript              | React       | GIT                       |
-| Node.js                 | TypeScript  | GitHub Copilot (AI Agent) |
-| PostgreSQL              | Refine Core |                           |
-| Neon (Database Hosting) |             |                           |
+| Backend                 | Frontend                  | Other                     |
+| ----------------------- | ------------------------- | ------------------------- |
+| JavaScript              | React                     | GIT                       |
+| Node.js                 | TypeScript                | GitHub Copilot (AI Agent) |
+| PostgreSQL              | Refine Core               |                           |
+| Neon (Database Hosting) | Refine Rest Data Provider |                           |
 
 ## 📚 Libraries
 
@@ -20,7 +20,7 @@
 
 ## 🚀 Features
 
-For user:
+For customer:
 
 -
 
@@ -45,4 +45,4 @@ For admin:
 ### Frontend
 
 - routing
--
+- data providers

@@ -1,36 +1,23 @@
-import { MOCK_PRODUCTS } from "@/constants/mock-data.ts";
-import {
-  BaseRecord,
-  DataProvider,
-  GetListParams,
-  GetListResponse,
-} from "@refinedev/core";
+import { createDataProvider, CreateDataProviderOptions } from "@refinedev/rest";
+import { BACKEND_BASE_URL } from "@/constants";
+import { ListResponse } from "@/types";
 
-export const dataProvider: DataProvider = {
-  getList: async <TData extends BaseRecord = BaseRecord>({
-    resource,
-  }: GetListParams): Promise<GetListResponse<TData>> => {
-    if (resource !== "products") {
-      return { data: [] as TData[], total: 0 };
-    }
-    return {
-      data: MOCK_PRODUCTS as unknown as TData[],
-      total: MOCK_PRODUCTS.length,
-    };
-  },
+const options: CreateDataProviderOptions = {
+  getList: {
+    getEndpoint: ({ resource }) => `admin/${resource}`,
 
-  getOne: () => {
-    throw new Error("Not implemented");
-  },
-  update: () => {
-    throw new Error("Not implemented");
-  },
-  create: () => {
-    throw new Error("Not implemented");
-  },
-  deleteOne: () => {
-    throw new Error("Not implemented");
-  },
+    mapResponse: async (response) => {
+      const payload: ListResponse = await response.json();
+      return payload.data ?? [];
+    },
 
-  getApiUrl: () => "",
+    getTotalCount: async (response) => {
+      const payload: ListResponse = await response.json();
+      return payload.totalItems ?? payload.data?.length ?? 0;
+    },
+  },
 };
+
+const { dataProvider } = createDataProvider(BACKEND_BASE_URL, options);
+
+export { dataProvider };

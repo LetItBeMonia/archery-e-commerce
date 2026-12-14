@@ -32,6 +32,7 @@ const ProductsList = () => {
             value: selectedCategory,
           },
         ];
+
   const searchFilters = searchQuery
     ? [
         {
@@ -42,94 +43,96 @@ const ProductsList = () => {
       ]
     : [];
 
+  const productsColumns = useMemo<ColumnDef<Product>[]>(
+    () => [
+      {
+        id: "sku",
+        accessorKey: "sku",
+        size: 100,
+        header: () => <p className="column-title ml-2">SKU</p>,
+        cell: ({ getValue }) => <Badge>{getValue<string>()}</Badge>,
+      },
+      {
+        id: "name",
+        accessorKey: "name",
+        size: 200,
+        header: () => <p className="column-title">Name</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">{getValue<string>()}</span>
+        ),
+        filterFn: "includesString",
+      },
+      {
+        id: "brand_name",
+        accessorKey: "brand_name",
+        size: 150,
+        header: () => <p className="column-title">Brand</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">{getValue<string>()}</span>
+        ),
+      },
+      {
+        id: "category_name",
+        accessorKey: "category_name",
+        size: 150,
+        header: () => <p className="column-title">Category</p>,
+        cell: ({ getValue }) => (
+          <Badge variant="secondary">{getValue<string>()}</Badge>
+        ),
+      },
+      {
+        id: "description",
+        accessorKey: "description",
+        size: 300,
+        header: () => <p className="column-title">Description</p>,
+        cell: ({ getValue }) => (
+          <span className="truncate line-clamp-2">{getValue<string>()}</span> // TODO: line-clamp-2 nie działa
+        ),
+      },
+      {
+        id: "price",
+        accessorKey: "price",
+        size: 100,
+        header: () => <p className="column-title">Price</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">
+            ${getValue<number>().toFixed(2)}
+          </span>
+        ),
+      },
+      {
+        id: "stock_quantity",
+        accessorKey: "stock_quantity",
+        size: 100,
+        header: () => <p className="column-title">Stock quantity</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">{getValue<number>()}</span>
+        ),
+      },
+      {
+        id: "color",
+        accessorKey: "color",
+        size: 100,
+        header: () => <p className="column-title">Color</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">{getValue<string>()}</span>
+        ),
+      },
+      {
+        id: "material",
+        accessorKey: "material",
+        size: 150,
+        header: () => <p className="column-title">Material</p>,
+        cell: ({ getValue }) => (
+          <span className="text-foreground">{getValue<string>()}</span>
+        ),
+      },
+    ],
+    [],
+  );
+
   const productsTable = useTable<Product>({
-    columns: useMemo<ColumnDef<Product>[]>(
-      () => [
-        {
-          id: "sku",
-          accessorKey: "sku",
-          size: 100,
-          header: () => <p className="column-title ml-2">SKU</p>,
-          cell: ({ getValue }) => <Badge>{getValue<string>()}</Badge>,
-        },
-        {
-          id: "name",
-          accessorKey: "name",
-          size: 200,
-          header: () => <p className="column-title">Name</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">{getValue<string>()}</span>
-          ),
-          filterFn: "includesString",
-        },
-        {
-          id: "brand",
-          accessorKey: "brand",
-          size: 150,
-          header: () => <p className="column-title">Brand</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">{getValue<string>()}</span>
-          ),
-        },
-        {
-          id: "category",
-          accessorKey: "category",
-          size: 150,
-          header: () => <p className="column-title">Category</p>,
-          cell: ({ getValue }) => (
-            <Badge variant="secondary">{getValue<string>()}</Badge>
-          ),
-        },
-        {
-          id: "description",
-          accessorKey: "description",
-          size: 300,
-          header: () => <p className="column-title">Description</p>,
-          cell: ({ getValue }) => (
-            <span className="truncate line-clamp-2">{getValue<string>()}</span> // TODO: line-clamp-2 nie działa
-          ),
-        },
-        {
-          id: "price",
-          accessorKey: "price",
-          size: 100,
-          header: () => <p className="column-title">Price</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">
-              ${getValue<number>().toFixed(2)}
-            </span>
-          ),
-        },
-        {
-          id: "stock_quantity",
-          accessorKey: "stock_quantity",
-          size: 100,
-          header: () => <p className="column-title">Stock quantity</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">{getValue<number>()}</span>
-          ),
-        },
-        {
-          id: "color",
-          accessorKey: "color",
-          size: 100,
-          header: () => <p className="column-title">Color</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">{getValue<string>()}</span>
-          ),
-        },
-        {
-          id: "material",
-          accessorKey: "material",
-          size: 150,
-          header: () => <p className="column-title">Material</p>,
-          cell: ({ getValue }) => (
-            <span className="text-foreground">{getValue<string>()}</span>
-          ),
-        },
-      ],
-      [],
-    ),
+    columns: productsColumns,
     refineCoreProps: {
       resource: "products",
       pagination: { pageSize: 10, mode: "server" },
