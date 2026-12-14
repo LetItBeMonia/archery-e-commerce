@@ -27,7 +27,7 @@ For customer:
 For admin:
 
 - browsing existing products
-- sorting, searching, filtering and pagination for products
+- products sorting, searching, filtering and pagination
 
 ## 📖 Implemented concepts
 
