@@ -34,7 +34,7 @@ For admin:
 ### Backend
 
 - REST API
-- user data validation
+- data validation
 - cross origin communication (frontend-backend projects communcation)
 - database:
   - hosting on Neon
