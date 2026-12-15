@@ -4,12 +4,12 @@
 
 ## ⌨️ Technologies
 
-| Backend                 | Frontend                  | Other                     |
-| ----------------------- | ------------------------- | ------------------------- |
-| JavaScript              | React                     | GIT                       |
-| Node.js                 | TypeScript                | GitHub Copilot (AI Agent) |
-| PostgreSQL              | Refine Core               |                           |
-| Neon (Database Hosting) | Refine Rest Data Provider |                           |
+| Backend                 | Frontend                  | Other                                    |
+| ----------------------- | ------------------------- | ---------------------------------------- |
+| JavaScript              | React                     | GIT                                      |
+| Node.js                 | TypeScript                | GitHub Copilot (AI Agent)                |
+| PostgreSQL              | Refine Core               | CodeRabbit (AI Agent for PR code review) |
+| Neon (Database Hosting) | Refine Rest Data Provider |                                          |
 
 ## 📚 Libraries
 

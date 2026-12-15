@@ -40,6 +40,7 @@ export const getProductsAdmin = async (req, res) => {
             (
                 p.name ILIKE $${conditionIndex}
                 OR b.name ILIKE $${conditionIndex}
+                OR pv.sku ILIKE $${conditionIndex}
             )
         `);
     }
