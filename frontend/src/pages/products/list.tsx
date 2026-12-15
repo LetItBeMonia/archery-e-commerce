@@ -27,7 +27,7 @@ const ProductsList = () => {
       ? []
       : [
           {
-            field: "category",
+            field: "category_name",
             operator: "eq" as const,
             value: selectedCategory,
           },
@@ -37,6 +37,11 @@ const ProductsList = () => {
     ? [
         {
           field: "name",
+          operator: "contains" as const,
+          value: searchQuery,
+        },
+        {
+          field: "brand_name",
           operator: "contains" as const,
           value: searchQuery,
         },
