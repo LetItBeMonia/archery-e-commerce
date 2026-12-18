@@ -1,4 +1,4 @@
-export type Product = {
+export type AdminProduct = {
   id: number;
   name: string;
   description: string;

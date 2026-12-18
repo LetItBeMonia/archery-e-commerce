@@ -10,6 +10,7 @@
 | Node.js                 | TypeScript                | GitHub Copilot (AI Agent)                |
 | PostgreSQL              | Refine Core               | CodeRabbit (AI Agent for PR code review) |
 | Neon (Database Hosting) | Refine Rest Data Provider |                                          |
+|                         | Zod (Defining Schemas)    |                                          |
 
 ## 📚 Libraries
 
@@ -50,5 +51,4 @@ For admin:
 ## 🔎 Current Application Overview
 
 1. Admin products summary:
-<img width="1913" height="907" alt="image" src="https://github.com/user-attachments/assets/293150b3-3579-467c-bcba-aa59574f8cec" />
-
+   <img width="1913" height="907" alt="image" src="https://github.com/user-attachments/assets/293150b3-3579-467c-bcba-aa59574f8cec" />
