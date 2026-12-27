@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { HttpError, useBack } from "@refinedev/core";
-import { Form } from "@/components/ui/form";
+import { Form, FormItem, FormMessage } from "@/components/ui/form";
 import { Controller } from "react-hook-form";
 import { useForm } from "@refinedev/react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +32,17 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import UploadWidget from "@/components/upload-widget";
+import { FormLabel } from "radix-ui/form";
 
 const ProductsCreate = () => {
   const back = useBack();
@@ -45,24 +56,24 @@ const ProductsCreate = () => {
       action: "create",
     },
     defaultValues: {
-      name: "",
-      description: "",
-      brand_name: "",
-      sku: "",
-      price: 0,
-      stock_quantity: 1,
-      category_name: "",
-      color: "",
-      material: "",
-      images: "",
-      attributes: "",
+      // name: "",
+      // description: "",
+      // brand_name: "",
+      // sku: "",
+      // price: 0,
+      // stock_quantity: 0,
+      // category_name: "",
+      // color: "",
+      // material: "",
+      // images: "",
+      // attributes: "",
     },
   });
 
   const {
     handleSubmit,
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting }, // , errors
   } = form;
 
   const onSubmit = (data: z.infer<typeof adminProductSchema>) => {
@@ -70,6 +81,36 @@ const ProductsCreate = () => {
       console.log(data);
     } catch (e) {
       console.log("Error creating new product", e);
+    }
+  };
+
+  const brands = [
+    { label: "Bomba", value: "Bomba" },
+    { label: "Zenon", value: "Zenon" },
+    { label: "Verity", value: "Verity" },
+  ];
+
+  const categories = [
+    { label: "Bows", value: "Bows" },
+    { label: "Arrows", value: "Arrows" },
+    { label: "Accesories", value: "Accesories" },
+  ];
+
+  const productPublicId = form.watch("images");
+
+  const setProductImage = (file: any, field: any) => {
+    if (file) {
+      field.onChange(file.url);
+      form.setValue("images", file.publicId, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      field.onChange("");
+      form.setValue("images", "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
     }
   };
 
@@ -97,30 +138,53 @@ const ProductsCreate = () => {
           <Separator />
 
           <CardContent className="mt-7">
-            <form id="form-rhf-demo" onSubmit={handleSubmit(onSubmit)}>
-              <div className="space-y-3">
-                <Label>
-                  Banner Image
-                  <span className="text-orange-600">*</span>
-                  <p>Upload image widget</p>
-                </Label>
-              </div>
+            <form id="form_create_product" onSubmit={handleSubmit(onSubmit)}>
+              <Controller
+                name="images"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="form_description">
+                      Product images
+                      <span className="text-orange-600">*</span>
+                    </FieldLabel>
+
+                    <UploadWidget
+                      value={
+                        field.value
+                          ? {
+                              url: field.value,
+                              publicId: productPublicId ?? "",
+                            }
+                          : null
+                      }
+                      onChange={(file: any) => setProductImage(file, field)}
+                    />
+                    {/* <FormMessage />  ?????? */}
+
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
               <FieldGroup>
+                {/* Field: name */}
                 <Controller
                   name="name"
                   control={control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="form-product-name">
+                      <FieldLabel htmlFor="form_product_name">
                         Product Name
                         <span className="text-orange-600">*</span>
                       </FieldLabel>
                       <Input
                         {...field}
-                        id="form-product-name"
+                        id="form_product_name"
                         aria-invalid={fieldState.invalid}
-                        placeholder="Arrow..."
+                        placeholder="Enter name"
                         autoComplete="off"
                       />
                       {fieldState.invalid && (
@@ -129,33 +193,230 @@ const ProductsCreate = () => {
                     </Field>
                   )}
                 />
+
+                {/* Field: description */}
                 <Controller
                   name="description"
                   control={control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="form-rhf-demo-description">
+                      <FieldLabel htmlFor="form_description">
                         Description
+                        <span className="text-orange-600">*</span>
                       </FieldLabel>
-                      <InputGroup>
-                        <InputGroupTextarea
-                          {...field}
-                          id="form-rhf-demo-description"
-                          placeholder="I'm having an issue with the login button on mobile."
-                          rows={6}
-                          className="min-h-24 resize-none"
-                          aria-invalid={fieldState.invalid}
-                        />
-                        <InputGroupAddon align="block-end">
-                          <InputGroupText className="tabular-nums">
-                            {field.value.length}/100 characters
-                          </InputGroupText>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      <FieldDescription>
-                        Include steps to reproduce, expected behavior, and what
-                        actually happened.
-                      </FieldDescription>
+                      <Textarea
+                        {...field}
+                        id="form_description"
+                        placeholder="Enter product's description"
+                        rows={6}
+                        className="min-h-24 resize-none"
+                        aria-invalid={fieldState.invalid}
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Field: brand name */}
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Controller
+                    name="brand_name"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field
+                        className="w-full"
+                        data-invalid={fieldState.invalid}
+                      >
+                        <FieldLabel>
+                          Brand
+                          <span className="text-orange-600">*</span>
+                        </FieldLabel>
+                        <Select
+                          onValueChange={(value) => field.onChange(value)}
+                          value={field?.value?.toString()}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue
+                              placeholder="Select a brand"
+                              aria-invalid={fieldState.invalid}
+                            />
+                          </SelectTrigger>
+
+                          <SelectContent>
+                            <SelectGroup>
+                              {brands.map((brand) => (
+                                <SelectItem
+                                  key={brand.value}
+                                  value={brand.value}
+                                >
+                                  {brand.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                        {fieldState.invalid && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+
+                  {/* Field: category name */}
+                  <Controller
+                    name="category_name"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field
+                        className="w-full"
+                        data-invalid={fieldState.invalid}
+                      >
+                        <FieldLabel>
+                          Category
+                          <span className="text-orange-600">*</span>
+                        </FieldLabel>
+
+                        <Select
+                          onValueChange={(value) => field.onChange(value)}
+                          value={field?.value?.toString()}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue
+                              placeholder="Select a category"
+                              aria-invalid={fieldState.invalid}
+                            />
+                          </SelectTrigger>
+
+                          <SelectContent>
+                            <SelectGroup>
+                              {categories.map((category) => (
+                                <SelectItem
+                                  key={category.value}
+                                  value={category.value}
+                                >
+                                  {category.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                        {fieldState.invalid && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                </div>
+
+                {/* Field: sku */}
+                <Controller
+                  name="sku"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form_sku">
+                        SKU
+                        <span className="text-orange-600">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="form_sku"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Enter sku"
+                        autoComplete="off"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Field: price */}
+                <Controller
+                  name="price"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form_price">
+                        Price ($)
+                        <span className="text-orange-600">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="form_price"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Enter price"
+                        autoComplete="off"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Field: stock_quantity */}
+                <Controller
+                  name="stock_quantity"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form_stock_quantity">
+                        Stock quantity
+                        <span className="text-orange-600">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="form_stock_quantity"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Enter stock quantity"
+                        autoComplete="off"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Field: color */}
+                <Controller
+                  name="color"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form_color">Color</FieldLabel>
+                      <Input
+                        {...field}
+                        id="form_color"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Enter color"
+                        autoComplete="off"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Field: material */}
+                <Controller
+                  name="material"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form_material">Material</FieldLabel>
+                      <Input
+                        {...field}
+                        id="form_material"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Enter material"
+                        autoComplete="off"
+                      />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}
@@ -165,6 +426,12 @@ const ProductsCreate = () => {
               </FieldGroup>
             </form>
           </CardContent>
+
+          <CardFooter className="flex gap-2.5">
+            <Button type="submit" form="form_create_product">
+              Submit
+            </Button>
+          </CardFooter>
         </Card>
       </div>
     </CreateView>

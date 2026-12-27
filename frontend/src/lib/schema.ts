@@ -9,7 +9,7 @@ export const adminProductSchema = z.object({
     .min(3, "Name must be at least 3 characters")
     .optional(),
   sku: z.string().min(2, "Name must be at least 2 character"),
-  price: z.number().positive(),
+  price: z.number().nonnegative(),
   stock_quantity: z.number().nonnegative().step(1),
   color: z.string().min(3, "Name must be at least 3 characters").optional(),
   material: z.string().min(3, "Name must be at least 3 characters").optional(),

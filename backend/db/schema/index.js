@@ -61,7 +61,7 @@ export async function createTables() {
           name VARCHAR(255) NOT NULL,
           description TEXT NOT NULL,
           brand_id INT REFERENCES brands(id) NOT NULL,
-          category_id INT REFERENCES categories(id),
+          category_id INT REFERENCES categories(id) NOT NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
