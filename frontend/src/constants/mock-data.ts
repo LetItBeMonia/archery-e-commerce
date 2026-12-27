@@ -1,6 +1,6 @@
-import type { Product } from "@/types";
+import type { AdminProduct } from "@/types";
 
-export const MOCK_PRODUCTS: Product[] = [
+export const MOCK_PRODUCTS: AdminProduct[] = [
   {
     id: 1,
     name: "Takedown Recurve Bow",
@@ -148,8 +148,7 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     id: 11,
     name: "Carbon Practice Arrows (12-pack)",
-    description:
-      "A dozen durable carbon arrows for regular range practice.",
+    description: "A dozen durable carbon arrows for regular range practice.",
     brand: "Flightline",
     category: "Arrows",
     sku: "ARR-FL-011",

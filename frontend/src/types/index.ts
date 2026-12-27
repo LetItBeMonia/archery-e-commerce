@@ -1,4 +1,4 @@
-export type Product = {
+export type AdminProduct = {
   id: number;
   name: string;
   description: string;
@@ -57,3 +57,44 @@ export type User = {
   // imageCldPubId?: string;
   // department?: string;
 };
+
+// Cloudinary Widget Integration Types
+declare global {
+  interface CloudinaryUploadWidgetResults {
+    event: string;
+    info: {
+      secure_url: string;
+      public_id: string;
+      delete_token?: string;
+      resource_type: string;
+      original_filename: string;
+    };
+  }
+
+  interface CloudinaryWidget {
+    open: () => void;
+  }
+
+  interface Window {
+    cloudinary?: {
+      createUploadWidget: (
+        options: Record<string, unknown>,
+        callback: (
+          error: unknown,
+          result: CloudinaryUploadWidgetResults,
+        ) => void,
+      ) => CloudinaryWidget;
+    };
+  }
+}
+
+export interface UploadWidgetValue {
+  url: string;
+  publicId: string;
+}
+
+export interface UploadWidgetProps {
+  value?: UploadWidgetValue | null;
+  onChange?: (value: UploadWidgetValue | null) => void;
+  disabled?: boolean;
+}

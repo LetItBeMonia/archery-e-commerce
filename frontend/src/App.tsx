@@ -17,8 +17,8 @@ import Dashboard from "@/pages/dashboard";
 import "./App.css";
 import { Home, BowArrow } from "lucide-react";
 import { Layout } from "./components/refine-ui/layout/layout";
-import ProductsList from "./pages/products/list";
-import ProductsCreate from "./pages/products/create";
+import ProductsList from "./pages/admin/products/list.tsx";
+import ProductsCreate from "./pages/admin/products/create.tsx";
 
 function App() {
   return (

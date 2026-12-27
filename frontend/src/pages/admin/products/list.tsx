@@ -13,7 +13,7 @@ import {
 import { CATEGORIES_OPTIONS } from "@/constants";
 import { CreateButton } from "@/components/refine-ui/buttons/create";
 import { DataTable } from "@/components/refine-ui/data-table/data-table";
-import { Product } from "@/types";
+import { AdminProduct } from "@/types";
 import { useTable } from "@refinedev/react-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +48,7 @@ const ProductsList = () => {
       ]
     : [];
 
-  const productsColumns = useMemo<ColumnDef<Product>[]>(
+  const productsColumns = useMemo<ColumnDef<AdminProduct>[]>(
     () => [
       {
         id: "sku",
@@ -136,7 +136,7 @@ const ProductsList = () => {
     [],
   );
 
-  const productsTable = useTable<Product>({
+  const productsTable = useTable<AdminProduct>({
     columns: productsColumns,
     refineCoreProps: {
       resource: "products",
