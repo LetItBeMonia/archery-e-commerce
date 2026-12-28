@@ -1,6 +1,6 @@
 [EN]
 
-# </> Archery E-commerce Shop
+# </> Archery E-commerce Admin Panel
 
 ## ⌨️ Technologies
 
@@ -14,16 +14,13 @@
 
 ## 📚 Libraries
 
-| Backend    | Frontend     |
-| ---------- | ------------ |
-| Express.js | shadcn/ui    |
-| cors       | Tailwind CSS |
+| Backend    | Frontend                          |
+| ---------- | --------------------------------- |
+| Express.js | shadcn/ui                         |
+| cors       | Tailwind CSS                      |
+|            | Cloudinary (Cloud Images Storage) |
 
 ## 🚀 Features
-
-For customer:
-
--
 
 For admin:
 
@@ -34,7 +31,7 @@ For admin:
 
 ### Backend
 
-- REST API
+- REST API creation
 - data validation
 - cross origin communication (frontend-backend projects communcation)
 - database:
@@ -47,6 +44,7 @@ For admin:
 
 - routing
 - data providers
+- storing application's images in the cloud
 
 ## 🔎 Current Application Overview
 
