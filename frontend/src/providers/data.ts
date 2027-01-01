@@ -4,7 +4,7 @@ import { ListResponse } from "@/types";
 
 if (!BACKEND_BASE_URL)
   throw new Error(
-    "BACKEND_BASE_URL in not configyured. PLease set VITE_BACKEND_BASE_URL in your .env file.",
+    "BACKEND_BASE_URL in not configured. Please set VITE_BACKEND_BASE_URL in your .env file.",
   );
 
 const options: CreateDataProviderOptions = {
@@ -40,6 +40,9 @@ const options: CreateDataProviderOptions = {
       const payload: ListResponse = await response.clone().json();
       return payload.totalItems ?? payload.data?.length ?? 0;
     },
+  },
+  create: {
+    getEndpoint: ({ resource }) => `admin/${resource}`,
   },
 };
 

@@ -4,20 +4,21 @@
 
 ## ⌨️ Technologies
 
-| Backend                 | Frontend                  | Other                                    |
-| ----------------------- | ------------------------- | ---------------------------------------- |
-| JavaScript              | React                     | GIT                                      |
-| Node.js                 | TypeScript                | GitHub Copilot (AI Agent)                |
-| PostgreSQL              | Refine Core               | CodeRabbit (AI Agent for PR code review) |
-| Neon (Database Hosting) | Refine Rest Data Provider |                                          |
-|                         | Zod (Defining Schemas)    |                                          |
+| Backend                 | Frontend                           | Other                                    |
+| ----------------------- | ---------------------------------- | ---------------------------------------- |
+| JavaScript              | React                              | GIT                                      |
+| Node.js                 | Refine Core (React meta-framework) | GitHub Copilot (AI Coding Agent)         |
+| PostgreSQL              | TypeScript                         | CodeRabbit (AI Agent for PR code review) |
+| Neon (database hosting) | Zod (defining schemas)             |                                          |
 
 ## 📚 Libraries
 
-| Backend    | Frontend     |
-| ---------- | ------------ |
-| Express.js | shadcn/ui    |
-| cors       | Tailwind CSS |
+| Backend    | Frontend                                         |
+| ---------- | ------------------------------------------------ |
+| Express.js | shadcn/ui                                        |
+| cors       | Tailwind CSS                                     |
+|            | Refine Rest Data Provider                        |
+|            | Cloudinary (cloud images storage & optimization) |
 
 ## 🚀 Features
 
@@ -47,6 +48,8 @@ For admin:
 
 - routing
 - data providers
+- state management
+- storing application's images in the cloud
 
 ## 🔎 Current Application Overview
 

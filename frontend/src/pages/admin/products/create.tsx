@@ -15,7 +15,7 @@ import { Form, FormItem, FormMessage } from "@/components/ui/form";
 import { Controller } from "react-hook-form";
 import { useForm } from "@refinedev/react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { adminProductSchema } from "@/lib/schema";
+import { adminProductSchema, type AdminProduct } from "@/lib/schema";
 import * as z from "zod";
 import {
   Field,
@@ -43,11 +43,11 @@ import {
 } from "@/components/ui/select";
 import UploadWidget from "@/components/upload-widget";
 import { FormLabel } from "radix-ui/form";
+import { useState } from "react";
+import { UploadWidgetValue } from "@/types";
 
 const ProductsCreate = () => {
   const back = useBack();
-
-  type AdminProduct = z.infer<typeof adminProductSchema>;
 
   const form = useForm<AdminProduct, HttpError, AdminProduct>({
     resolver: zodResolver(adminProductSchema),
@@ -71,43 +71,47 @@ const ProductsCreate = () => {
   });
 
   const {
+    refineCore: { onFinish },
     handleSubmit,
     control,
-    formState: { isSubmitting }, // , errors
+    formState: { isSubmitting },
   } = form;
 
-  const onSubmit = (data: z.infer<typeof adminProductSchema>) => {
+  const onSubmit = async (data: z.infer<typeof adminProductSchema>) => {
     try {
       console.log(data);
-    } catch (e) {
-      console.log("Error creating new product", e);
+      await onFinish(data);
+    } catch (err) {
+      console.log("Error creating new product", err);
     }
   };
 
   const brands = [
-    { label: "Bomba", value: "Bomba" },
-    { label: "Zenon", value: "Zenon" },
-    { label: "Verity", value: "Verity" },
+    { label: "Bomba", value: "Bomba", id: 1 },
+    { label: "Zenon", value: "Zenon", id: 2 },
+    // { label: "Verity", value: "Verity" },
   ];
 
   const categories = [
-    { label: "Bows", value: "Bows" },
-    { label: "Arrows", value: "Arrows" },
-    { label: "Accesories", value: "Accesories" },
+    { label: "Bows", value: "Bows", id: 1 },
+    { label: "Arrows", value: "Arrows", id: 2 },
+    { label: "Accesories", value: "Accesories", id: 3 },
   ];
 
   const productPublicId = form.watch("images");
 
-  const setProductImage = (file: any, field: any) => {
+  const setProductImage = (file: UploadWidgetValue | null, field: any) => {
     if (file) {
-      field.onChange(file.url);
-      form.setValue("images", file.publicId, {
+      const updatedImages = [...(field.value ?? []), file];
+
+      form.setValue("images", updatedImages, {
         shouldValidate: true,
         shouldDirty: true,
       });
     } else {
-      field.onChange("");
-      form.setValue("images", "", {
+      const updatedImages = (field.value ?? []).slice(0, -1);
+
+      form.setValue("images", updatedImages, {
         shouldValidate: true,
         shouldDirty: true,
       });
@@ -139,6 +143,7 @@ const ProductsCreate = () => {
 
           <CardContent className="mt-7">
             <form id="form_create_product" onSubmit={handleSubmit(onSubmit)}>
+              {/* Field: images */}
               <Controller
                 name="images"
                 control={control}
@@ -146,19 +151,12 @@ const ProductsCreate = () => {
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="form_description">
                       Product images
-                      <span className="text-orange-600">*</span>
+                      {/* <span className="text-orange-600">*</span> */}
                     </FieldLabel>
 
                     <UploadWidget
-                      value={
-                        field.value
-                          ? {
-                              url: field.value,
-                              publicId: productPublicId ?? "",
-                            }
-                          : null
-                      }
-                      onChange={(file: any) => setProductImage(file, field)}
+                      value={field.value ?? []}
+                      onChange={(file) => setProductImage(file, field)}
                     />
                     {/* <FormMessage />  ?????? */}
 
@@ -219,10 +217,10 @@ const ProductsCreate = () => {
                   )}
                 />
 
-                {/* Field: brand name */}
+                {/* Field: TODO: brand id now but enevtually => brand name */}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Controller
-                    name="brand_name"
+                    name="brand_id"
                     control={control}
                     render={({ field, fieldState }) => (
                       <Field
@@ -233,9 +231,11 @@ const ProductsCreate = () => {
                           Brand
                           <span className="text-orange-600">*</span>
                         </FieldLabel>
-                        <Select
-                          onValueChange={(value) => field.onChange(value)}
-                          value={field?.value?.toString()}
+                        <Select // to komponent z shadcn
+                          onValueChange={(value) =>
+                            field.onChange(Number(value))
+                          }
+                          value={field?.value?.toString()} // tu musi być zawsze string // field.value to wartość pola z react-hook-forma
                         >
                           <SelectTrigger className="w-full">
                             <SelectValue
@@ -245,16 +245,14 @@ const ProductsCreate = () => {
                           </SelectTrigger>
 
                           <SelectContent>
-                            <SelectGroup>
-                              {brands.map((brand) => (
-                                <SelectItem
-                                  key={brand.value}
-                                  value={brand.value}
-                                >
-                                  {brand.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
+                            {brands.map((brand) => (
+                              <SelectItem
+                                key={brand.id}
+                                value={brand.id.toString()}
+                              >
+                                {brand.label}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         {fieldState.invalid && (
@@ -266,7 +264,7 @@ const ProductsCreate = () => {
 
                   {/* Field: category name */}
                   <Controller
-                    name="category_name"
+                    name="category_id"
                     control={control}
                     render={({ field, fieldState }) => (
                       <Field
@@ -279,7 +277,9 @@ const ProductsCreate = () => {
                         </FieldLabel>
 
                         <Select
-                          onValueChange={(value) => field.onChange(value)}
+                          onValueChange={(value) =>
+                            field.onChange(Number(value))
+                          }
                           value={field?.value?.toString()}
                         >
                           <SelectTrigger className="w-full">
@@ -290,16 +290,14 @@ const ProductsCreate = () => {
                           </SelectTrigger>
 
                           <SelectContent>
-                            <SelectGroup>
-                              {categories.map((category) => (
-                                <SelectItem
-                                  key={category.value}
-                                  value={category.value}
-                                >
-                                  {category.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
+                            {categories.map((category) => (
+                              <SelectItem
+                                key={category.value}
+                                value={category.id.toString()}
+                              >
+                                {category.label}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         {fieldState.invalid && (
@@ -348,6 +346,8 @@ const ProductsCreate = () => {
                         {...field}
                         id="form_price"
                         aria-invalid={fieldState.invalid}
+                        type="number"
+                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         placeholder="Enter price"
                         autoComplete="off"
                       />
@@ -371,6 +371,8 @@ const ProductsCreate = () => {
                       <Input
                         {...field}
                         id="form_stock_quantity"
+                        type="number"
+                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         aria-invalid={fieldState.invalid}
                         placeholder="Enter stock quantity"
                         autoComplete="off"
@@ -424,14 +426,17 @@ const ProductsCreate = () => {
                   )}
                 />
               </FieldGroup>
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={isSubmitting}
+                className="mt-9 w-full"
+              >
+                {isSubmitting ? "Creating..." : "Create Product"}
+              </Button>
             </form>
           </CardContent>
-
-          <CardFooter className="flex gap-2.5">
-            <Button type="submit" form="form_create_product">
-              Submit
-            </Button>
-          </CardFooter>
         </Card>
       </div>
     </CreateView>

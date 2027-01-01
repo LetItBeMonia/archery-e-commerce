@@ -25,52 +25,52 @@ function App() {
     <BrowserRouter>
       <RefineKbarProvider>
         <ThemeProvider>
-          <DevtoolsProvider>
-            <Refine
-              dataProvider={dataProvider}
-              notificationProvider={useNotificationProvider()}
-              routerProvider={routerProvider}
-              options={{
-                syncWithLocation: true,
-                warnWhenUnsavedChanges: true,
-                projectId: "isUv8Q-SZeXTm-UxZ530",
-              }}
-              resources={[
-                {
-                  name: "dashboard",
-                  list: "/",
-                  meta: { label: "Home", icon: <Home /> },
-                },
-                {
-                  name: "products",
-                  list: "/products",
-                  create: "/products/create",
-                  meta: { label: "Products", icon: <BowArrow /> },
-                },
-              ]}
-            >
-              <Routes>
-                <Route
-                  element={
-                    <Layout>
-                      <Outlet />
-                    </Layout>
-                  }
-                >
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="products">
-                    <Route index element={<ProductsList />} />
-                    <Route path="create" element={<ProductsCreate />} />
-                  </Route>
+          {/* <DevtoolsProvider> */}
+          <Refine
+            dataProvider={dataProvider}
+            notificationProvider={useNotificationProvider()}
+            routerProvider={routerProvider}
+            options={{
+              syncWithLocation: true,
+              warnWhenUnsavedChanges: true,
+              projectId: "isUv8Q-SZeXTm-UxZ530",
+            }}
+            resources={[
+              {
+                name: "dashboard",
+                list: "/",
+                meta: { label: "Home", icon: <Home /> },
+              },
+              {
+                name: "products",
+                list: "/products",
+                create: "/products/create",
+                meta: { label: "Products", icon: <BowArrow /> },
+              },
+            ]}
+          >
+            <Routes>
+              <Route
+                element={
+                  <Layout>
+                    <Outlet />
+                  </Layout>
+                }
+              >
+                <Route path="/" element={<Dashboard />} />
+                <Route path="products">
+                  <Route index element={<ProductsList />} />
+                  <Route path="create" element={<ProductsCreate />} />
                 </Route>
-              </Routes>
-              <Toaster />
-              <RefineKbar />
-              <UnsavedChangesNotifier />
-              <DocumentTitleHandler />
-            </Refine>
-            <DevtoolsPanel />
-          </DevtoolsProvider>
+              </Route>
+            </Routes>
+            <Toaster />
+            <RefineKbar />
+            <UnsavedChangesNotifier />
+            <DocumentTitleHandler />
+          </Refine>
+          {/* <DevtoolsPanel /> */}
+          {/* </DevtoolsProvider> */}
         </ThemeProvider>
       </RefineKbarProvider>
     </BrowserRouter>

@@ -4,14 +4,15 @@ import { UploadCloud } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const UploadWidget = ({
-  value = null,
+  value = [],
   onChange,
   disabled = false,
 }: UploadWidgetProps) => {
   const widgetRef = useRef<CloudinaryWidget | null>(null); // wcześniejszy stan/wartość widgetu?
   const onChangeRef = useRef(onChange);
 
-  const [preview, setPreview] = useState<UploadWidgetValue | null>(value); // podgląd
+  // browser ui images
+  const [preview, setPreview] = useState<UploadWidgetValue[]>(value); // podgląd obrazu / obrazów w ui przeglądarki
   // const [deleteToken, setDeleteToken] = useState<string | null>(null); // token do usunięcia zasoby z couldinary
   // const [isRemoving, setIsRemoving] = useState(false);
 
@@ -46,7 +47,7 @@ const UploadWidget = ({
               publicId: result.info.public_id,
             };
 
-            setPreview(payload);
+            // setPreview(payload);
 
             // setDeleteToken(result.info.delete_token ?? null); // null jeśli result.info.delete_token nie istnieje
 
@@ -77,31 +78,39 @@ const UploadWidget = ({
 
   return (
     <div className="space-y-2 mb-7">
-      {preview ? (
-        <div className="upload-preview">
-          <img src={preview.url} alt="Uploaded file" />
-        </div>
-      ) : (
-        <div
-          className="upload-dropzone"
-          role="button"
-          tabIndex={0}
-          onClick={openWidget}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              openWidget();
-            }
-          }}
-        >
-          <div className="upload-prompt">
-            <UploadCloud className="icon" />
-            <div>
-              <p>Click to upload photo</p>
-              <p>PNG, JPG, WEBP up to 5MB</p>
-            </div>
+      <div
+        className="upload-dropzone"
+        role="button"
+        tabIndex={0}
+        onClick={openWidget}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            openWidget();
+          }
+        }}
+      >
+        <div className="upload-prompt">
+          <UploadCloud className="icon" />
+          <div>
+            <p>Click to upload photo</p>
+            <p>PNG, JPG, WEBP up to 5MB</p>
           </div>
         </div>
+      </div>
+
+      {/* images preview */}
+
+      {preview ? (
+        <div className="upload-preview">
+          {preview.map((image) => (
+            <div key={image.publicId} className="upload-single-preview">
+              <img src={image.url} alt="Uploaded file" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        ""
       )}
     </div>
   );

@@ -136,7 +136,7 @@ export const getProductsAdmin = async (req, res) => {
 
 // TODO: later: attributes and images validation
 export const createProduct = async (req, res) => {
-  const {
+  var {
     name,
     description,
     brand_id,
@@ -149,6 +149,8 @@ export const createProduct = async (req, res) => {
     images,
     attributes,
   } = req.body;
+
+  console.log("ATTR: ", attributes);
 
   // VALIDATION =========================================
   // required fields
@@ -197,34 +199,30 @@ export const createProduct = async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    const newProduct = await pool.query(
+    const newProduct = await client.query(
       `
         INSERT INTO products (name, description, brand_id, category_id)
-        VALUES (${1},${2},${3},${4})
+        VALUES ($1,$2,$3,$4)
         RETURNING *;
     `,
-      [
-        name,
-        description,
-        brand_id,
-        category_id,
-        sku,
-        price,
-        stock_quantity,
-        color,
-        material,
-        images,
-        attributes,
-      ],
+      [name, description, brand_id, category_id],
     );
 
     const newProductId = newProduct.rows[0].id;
+
+    console.log("Images:", images);
+    console.log("Images type:", typeof images);
+    console.log("Attributes:", attributes);
+    console.log("Attributes type:", typeof attributes);
+
+    console.log("Images JSON:", JSON.stringify(images));
+    console.log("Attributes JSON:", JSON.stringify(attributes));
 
     const newVariant = await client.query(
       `
         INSERT INTO products_variants
             (product_id, sku, price, stock_quantity, color, material, images, attributes)
-        VALUES (${1}, ${2}, ${3}, ${4}, ${5}, ${6}, ${7}, ${8})
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *;
     `,
       [

@@ -215,10 +215,14 @@
   }
 
   .upload-preview {
-    @apply relative w-full;
+    @apply flex gap-2.5;
+  }
+
+  .upload-single-preview {
+    @apply relative;
 
     img {
-      @apply size-full object-cover rounded-md;
+      @apply size-full object-cover rounded-md w-36;
     }
 
     button {
